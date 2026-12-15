@@ -4,7 +4,7 @@
 
 ## 1. Customer problem
 
-A contractor issues a new programme revision every month. Planners compare it with the last one by hand, look for causes and raise early warnings under the contract. It is slow, and the figures must be exact. A late or wrong warning can cost money.
+A contractor issues a new programme revision every month. Planners compare it with the last one by hand, look for causes and raise early warnings under the contract. It is slow, and a wrong figure costs money.
 
 ## 2. Discovery
 
@@ -33,34 +33,26 @@ Not credible with any agent: deciding who is responsible for a delay, or sending
 
 ## 5. Results
 
-| Measure | Result |
-|---|---|
-| Correct runs | [[x of y]] |
-| Wrong figures | [[fill after runs]] |
-| Unverified citations | [[fill after runs]] |
-| Minutes per report (P5) | [[fill after runs]] |
-| Times a person had to step in | [[fill after runs]] |
+| Correct runs | Wrong figures | Unverified citations | Minutes per report (P5) | Times a person stepped in |
+|---|---|---|---|---|
+| [[x of y]] | [[fill after runs]] | [[fill after runs]] | [[fill after runs]] | [[fill after runs]] |
 
 ## 6. Cost
 
-| | Credits |
-|---|---|
-| One question (P2) | [[median]] |
-| One monthly report (P5) | [[median]] |
-| One early warning (P6) | [[median]] |
+| Credits for one question (P2) | For one monthly report (P5) | For one early warning (P6) |
+|---|---|---|
+| [[median]] | [[median]] | [[median]] |
 
 **Credits per month = projects × (report × (1 + rerun rate) + warnings per project × early warning + questions per project × question)**
 
 For [[n]] projects, [[n]] warnings and [[n]] questions each: [[total]] credits a month, or [[cost]]. The same work takes a planner [[hours, from discovery]].
 
-## 7. Product feedback
+## 7. Product feedback ([details](product_feedback.md))
 
 1. [[fill after runs]]
 2. [[fill after runs]]
 3. [[fill after runs]]
 
-Details and acceptance criteria: [product_feedback.md](product_feedback.md).
-
 ## 8. Where else this works
 
-The pattern fits work where a new version arrives, someone compares it with the last one, and a wrong figure costs money. Examples: insurance policy renewals, supplier price lists, clinical trial protocols and loan covenant checks. The parts stay the same: a read-only engine for the figures, an agent for the reasoning, and a person for the decision.
+The pattern fits work where a new version arrives, someone compares it with the last one, and a wrong figure costs money. Examples: insurance policy renewals, supplier price lists, clinical trial protocols and loan covenant checks.
