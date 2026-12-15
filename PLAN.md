@@ -1,7 +1,7 @@
 # Plan: Programme Intelligence MCP
 
 Status: approved on 2026-12-15 with all recommendations (option A for the data).
-Phases 1 to 5 are done.
+All phases are done.
 
 All figures below were read from `../schedule-copilot/data/schedule.db` on 2026-12-15, in read-only mode.
 
@@ -157,7 +157,7 @@ Resources: `schema://programme`, `docs://{name}`. Prompts: `monthly_update_repor
 | 3 | `auth.py`, `audit.py`, HTTP mode, rate limit | missing token, wrong token, each role, SQL attacks, no token in logs |
 | 4 | Dockerfile, README, Inspector and tunnel notes | local image build, if you agree. No deploy |
 | 5 | `case_study/` | expected answers generated from `analysis.py`. Results stay as placeholders |
-| 6 | `demo/demo_script.md` | dry run of the local steps |
+| 6 | Demo notes, kept outside this repository | dry run of the local steps |
 
 Known facts for the phase 1 tests (R01 to R02):
 

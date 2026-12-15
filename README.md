@@ -33,7 +33,7 @@ You need Python 3.11 or newer, and Git. The commands are for PowerShell. Put bot
 
 ```powershell
 git clone https://github.com/rprenza/schedule-copilot.git
-git clone <this-repo-url> perplexity
+git clone https://github.com/rprenza/programme-intelligence-mcp.git perplexity
 cd perplexity
 python -m venv .venv
 .venv\Scripts\python -m pip install -e ../schedule-copilot -e ".[dev]"
