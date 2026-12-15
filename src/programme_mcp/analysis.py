@@ -188,11 +188,12 @@ def compare_revisions(
     min_float_drop_days: int = 5,
     discipline: str | None = None,
     zone: str | None = None,
+    include_completed: bool = True,
 ) -> Row:
     """Compare two revisions: slips, criticality changes, float erosion and a summary.
 
-    A slip is the current finish minus the base finish, in calendar days. Completed activities are
-    included and show their `status`. Filters apply to every list and to the summary.
+    A slip is the current finish minus the base finish, in calendar days. `include_completed=False`
+    leaves out work that is complete in the current revision. Filters apply to every list and to the summary.
     """
     if min_slip_days < 1 or min_float_drop_days < 1:
         raise AnalysisError("Thresholds must be at least 1 day.", "Use min_slip_days=1 to see every slip.")
@@ -211,6 +212,10 @@ def compare_revisions(
 
     old = _by_id(r for r in base_rows if in_scope(r))
     new = _by_id(r for r in current_rows if in_scope(r))
+    if not include_completed:
+        done = {i for i, row in new.items() if row["status"] == COMPLETED}
+        old = {i: row for i, row in old.items() if i not in done}
+        new = {i: row for i, row in new.items() if i not in done}
     diffs = [_diff_row(old[i], new[i]) for i in sorted(old.keys() & new.keys())]
     dated = [d for d in diffs if d["slip_days"] is not None]
 
@@ -231,6 +236,7 @@ def compare_revisions(
             "min_float_drop_days": min_float_drop_days,
             "discipline": discipline,
             "zone": zone,
+            "include_completed": include_completed,
         },
         "summary": {
             "activities_compared": len(diffs),
@@ -255,6 +261,46 @@ def compare_revisions(
         "removed_activity_ids": sorted(old.keys() - new.keys()),
         "not_comparable_activity_ids": [d["activity_id"] for d in diffs if d["slip_days"] is None],
     }
+
+
+# -- single activities and revisions ---------------------------------------------------------
+
+
+def list_revisions(db: Database) -> list[Row]:
+    """All revisions, oldest first, with their activity counts."""
+    return _query(
+        db,
+        "SELECT r.revision_id, r.data_date, r.description, COUNT(a.activity_id) AS activities "
+        "FROM revisions r LEFT JOIN activities a ON a.revision_id = r.revision_id "
+        "GROUP BY r.revision_id, r.data_date, r.description ORDER BY r.data_date, r.revision_id",
+    )
+
+
+def activity_change(db: Database, activity_id: str, revision: str) -> Row | None:
+    """Compare one activity with the previous revision. None if there is nothing to compare with."""
+    data_date = _revision(db, revision)["data_date"]
+    earlier = [r["revision_id"] for r in list_revisions(db) if (r["data_date"] or "") < (data_date or "")]
+    if not earlier:
+        return None
+    old = _by_id(_activity_rows(db, earlier[-1])).get(activity_id)
+    new = _by_id(_activity_rows(db, revision)).get(activity_id)
+    return _diff_row(old, new) if old and new else None
+
+
+def activity_history(db: Database, activity_ids: Iterable[str]) -> dict[str, list[Row]]:
+    """The stored facts for each activity in every revision, oldest first. Unknown ids are left out."""
+    wanted = sorted(set(activity_ids))
+    rows = _query(
+        db,
+        "SELECT a.* FROM activities a JOIN revisions r ON r.revision_id = a.revision_id "
+        f"WHERE a.activity_id IN ({','.join('?' * len(wanted))}) "
+        "ORDER BY a.activity_id, r.data_date, a.revision_id, a.planned_start, a.planned_finish",
+        tuple(wanted),
+    )
+    history: dict[str, list[Row]] = {}
+    for row in rows:
+        history.setdefault(row["activity_id"], []).append(_brief(row))
+    return history
 
 
 # -- network logic ---------------------------------------------------------------------------

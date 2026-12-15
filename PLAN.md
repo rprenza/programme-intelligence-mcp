@@ -118,6 +118,13 @@ Every tool returns a JSON object with `citations`. List outputs also have `total
 | `search_documents(query, k=3)` | no | yes | yes |
 | `verify_citations(text)` | no | yes | yes |
 
+Added in phase 2:
+- `compare_revisions` also takes `include_completed` (D5), `max_rows` (slipped activities, default 50) and
+  `change_rows` (criticality and float lists, default 10). The first version returned 54 KB by default. This
+  one returns 28 KB.
+- `get_critical_path` and `lookahead` also take `max_rows`.
+- Recursive SQL queries are refused.
+
 Engine functions in `analysis.py`:
 
 ```python
