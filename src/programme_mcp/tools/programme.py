@@ -7,6 +7,8 @@ from mcp.server.mcpserver import MCPServer
 from pydantic import Field
 
 from programme_mcp import analysis
+from programme_mcp.auth import Role
+from programme_mcp.gate import current_access
 from programme_mcp.tools.common import (
     MAX_ROWS,
     MaxRows,
@@ -71,6 +73,10 @@ def register(mcp: MCPServer, services: Services) -> None:
             include_completed=include_completed,
         )
         result: Result = pick(full, "base", "current", "filters", "summary")
+        caller = current_access().caller
+        if caller is None or caller.role == Role.VIEWER:
+            hint = "The viewer role gets the summary only. The activity lists need the planner role."
+            return result | {"hint": hint, "citations": cite(full["summary"]["largest_slip_activity_ids"])}
         totals, cited, truncated = {}, [], False
         for name, columns in _LIST_COLUMNS.items():
             totals[name] = len(full[name])

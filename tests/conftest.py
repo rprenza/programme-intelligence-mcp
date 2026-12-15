@@ -1,6 +1,7 @@
 """Shared fixtures: the real sample DB, and small hand-made DBs for edge cases."""
 from __future__ import annotations
 
+import os
 import sqlite3
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -25,6 +26,14 @@ def act(aid: str, start: str | None, finish: str | None, tf: int | None = 0, rev
 
 def link(pred: str, succ: str, kind: str = "FS", lag: int = 0, rev: str = "T1") -> tuple:
     return (pred, succ, kind, lag, rev)
+
+
+@pytest.fixture(autouse=True, scope="session")
+def audit_file(tmp_path_factory) -> Path:
+    """Keep test calls out of the real audit log."""
+    path = tmp_path_factory.mktemp("logs") / "audit.jsonl"
+    os.environ["AUDIT_LOG"] = str(path)
+    return path
 
 
 @pytest.fixture(scope="session")

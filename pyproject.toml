@@ -8,6 +8,9 @@ requires-python = ">=3.11"
 # It declares no dependencies of its own, so the ones we use through it are listed here.
 dependencies = [
     "mcp>=2.3,<3",
+    "python-dotenv>=1.0",
+    "starlette>=0.40",
+    "uvicorn>=0.30",
     "sqlglot>=25",
     "scikit-learn>=1.4",
 ]

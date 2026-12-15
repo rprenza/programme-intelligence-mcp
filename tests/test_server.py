@@ -12,6 +12,7 @@ from mcp import Client, MCPError, StdioServerParameters, stdio_client
 from schedule_copilot.db import DEFAULT_DB
 
 from programme_mcp import analysis
+from programme_mcp.auth import Role
 from programme_mcp.config import Settings
 from programme_mcp.server import create_server
 from programme_mcp.tools import query
@@ -25,8 +26,9 @@ GOLDEN = DEFAULT_DB.parents[1] / "eval" / "golden.jsonl"
 
 
 @pytest.fixture(scope="module")
-def server():
-    return create_server()
+def server(audit_file):
+    """The admin role, so that every tool can be tested. Roles have their own tests in test_security.py."""
+    return create_server(Settings(stdio_role=Role.ADMIN, audit_path=audit_file))
 
 
 def with_client(target, action):
@@ -66,8 +68,9 @@ def test_client_sees_resources_and_prompts(server):
     assert {p.name for p in prompts} == {"monthly_update_report", "early_warning_draft"}
 
 
-def test_stdio_server_works_end_to_end():
-    params = StdioServerParameters(command=sys.executable, args=["-m", "programme_mcp.server"])
+def test_stdio_server_works_end_to_end(audit_file):
+    params = StdioServerParameters(command=sys.executable, args=["-m", "programme_mcp.server"],
+                                   env={"AUDIT_LOG": str(audit_file)})
 
     async def action(client):
         tools = await client.list_tools()
@@ -190,7 +193,7 @@ def test_data_quality_shows_examples_and_full_counts(server):
 
 def test_data_quality_never_cites_ids_that_do_not_exist(broken_db):
     path = Path(broken_db.run("PRAGMA database_list").rows[0][2])
-    broken_server = create_server(Settings(db_path=path))
+    broken_server = create_server(Settings(db_path=path, audit_path=path.with_name("audit.jsonl")))
     result = call(broken_server, "check_data_quality", revision="T1")
     assert result["has_blocking_issues"] is True
     assert "[A9999]" not in result["citations"] and "[A0002]" in result["citations"]

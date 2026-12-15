@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import functools
+import weakref
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,6 +16,7 @@ from schedule_copilot.retriever import Retriever
 
 from programme_mcp.analysis import AnalysisError
 from programme_mcp.config import Settings
+from programme_mcp.gate import current_access
 
 Result = dict[str, Any]
 MAX_ROWS = 50
@@ -38,12 +40,14 @@ class Services:
         for path in (settings.db_path, settings.docs_dir):
             if not path.exists():
                 raise FileNotFoundError(f"Project data not found: {path}")
-        return cls(
+        services = cls(
             db=Database(settings.db_path),
             db_path=settings.db_path,
             retriever=Retriever(settings.docs_dir),
             docs_dir=settings.docs_dir,
         )
+        weakref.finalize(services, services.db.con.close)  # close the database when the server is gone
+        return services
 
 
 def error(message: str, hint: str = "") -> Result:
@@ -52,11 +56,14 @@ def error(message: str, hint: str = "") -> Result:
 
 
 def add_tool(mcp: MCPServer, title: str) -> Callable[[Callable[..., Result]], Callable[..., Result]]:
-    """Register a read-only tool. Known problems become an error result, not a stack trace."""
+    """Register a read-only tool. Refused calls and known problems become an error result, not a stack trace."""
 
     def decorate(fn: Callable[..., Result]) -> Callable[..., Result]:
         @functools.wraps(fn)
         def safe(*args: Any, **kwargs: Any) -> Result:
+            access = current_access()
+            if access.reason:
+                return error(access.reason, access.hint)
             try:
                 return fn(*args, **kwargs)
             except AnalysisError as exc:

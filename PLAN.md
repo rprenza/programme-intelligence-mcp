@@ -125,6 +125,14 @@ Added in phase 2:
 - `get_critical_path` and `lookahead` also take `max_rows`.
 - Recursive SQL queries are refused.
 
+Added in phase 3:
+- `gate.py`: one MCP middleware that checks the role and the rate limit, and writes the audit line. It covers tools,
+  resources and prompts.
+- The audit line also has `reply_chars`, the size of the reply. It helps to explain credit use.
+- The rate limit is 60 calls per minute for each token (`MCP_CALLS_PER_MINUTE`). stdio has no limit.
+- Tokens are removed from all server logs. The web access log is off, because it would record full URLs. As a
+  result, requests refused for a bad token are not logged.
+
 Engine functions in `analysis.py`:
 
 ```python
