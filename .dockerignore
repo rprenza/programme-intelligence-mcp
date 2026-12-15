@@ -1,0 +1,5 @@
+# Send only what the Dockerfile copies. This keeps .env and the logs out of the build.
+*
+!pyproject.toml
+!src/programme_mcp
+**/__pycache__
