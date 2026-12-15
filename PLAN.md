@@ -1,7 +1,7 @@
 # Plan: Programme Intelligence MCP
 
 Status: approved on 2026-12-15 with all recommendations (option A for the data).
-Phases 1 to 4 are done.
+Phases 1 to 5 are done.
 
 All figures below were read from `../schedule-copilot/data/schedule.db` on 2026-12-15, in read-only mode.
 

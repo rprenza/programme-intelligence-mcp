@@ -1,0 +1,1 @@
+run_id,prompt_id,date,plan_shown (y/n),tools_called,correct (y/n),wrong_numbers,unverified_citations,credits_estimated,credits_used,minutes,human_interventions,notes

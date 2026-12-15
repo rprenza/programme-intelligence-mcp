@@ -126,7 +126,8 @@ def register(mcp: MCPServer, services: Services) -> None:
         """Explain one activity: its details, its slip against the previous revision, the predecessors that
         drive it, and related text from the project documents.
 
-        A driver with `logic_consistent` false does not explain the dates. Document chunks are found by word
+        A driver explains the dates only if `gap_days` is 0. With a larger gap it finished too early to matter, and
+        with a negative gap the link is broken. Document chunks are found by word
         similarity: read them before you use one as a cause. If there is no evidence of a cause, say so.
         """
         activity_id = activity_id.strip().upper()

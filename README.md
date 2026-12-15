@@ -237,6 +237,7 @@ Every call adds one line to `logs/audit.jsonl`: time, role, tool, arguments, row
 src/programme_mcp/   server.py, gate.py, auth.py, audit.py, analysis.py, prompts.py, config.py, tools/
 tests/               engine, server and security tests
 scripts/             audit summary, Inspector and tunnel guides
+case_study/          discovery, workflow map, test prompts, runs log, feedback, case study
 PLAN.md              design decisions and risks
 ```
 

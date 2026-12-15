@@ -23,8 +23,9 @@ Report sections: headline, what changed, top 5 open slips (a table), causes, dat
 Rules:
 - Take every figure from a tool result. Do not calculate or estimate figures yourself.
 - Cite every activity as [A0061] and every document as [file.md#1].
-- Give a cause only if a document states it, or if a driver has logic_consistent true. Otherwise write
-  "cause not shown in the evidence".
+- Give a cause only if a document states it, or if a driver has gap_days 0. With a larger gap, the driver finished
+  too early to set the date. With a negative gap, the link is broken. Otherwise write "cause not shown in the
+  evidence".
 - Repeat the data quality warnings in the data limits section.
 - If a document and the programme disagree, show both and say so.
 - Slips are in calendar days.
