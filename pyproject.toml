@@ -1,0 +1,31 @@
+[project]
+name = "programme-mcp"
+version = "0.1.0"
+description = "Read-only MCP server for construction programme analysis. No LLM inside."
+requires-python = ">=3.11"
+# schedule-copilot is also required. It is not on PyPI, so install it from the sibling folder:
+#   pip install -e ../schedule-copilot
+# It declares no dependencies of its own, so the ones we use through it are listed here.
+dependencies = [
+    "sqlglot>=25",
+    "scikit-learn>=1.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
